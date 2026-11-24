@@ -11,7 +11,7 @@ import { STYLES, ThemeToggle, Avatar } from "@/app/super-admin/_ui";
   header, sidebar, dan footer. Halaman anak cukup memakai var(--...).
 */
 
-type NavKey = "DASHBOARD" | "AKUN" | "KELAS" | "ASESMEN" | "TUGAS" | "MATERI" | "LAPORAN" | "PERFORMA";
+type NavKey = "DASHBOARD" | "AKUN" | "KELAS" | "ASESMEN" | "TUGAS" | "MATERI" | "PERFORMA";
 
 function NavIcon({ nav }: { nav: NavKey }) {
   const paths: Record<NavKey, React.ReactNode> = {
@@ -21,7 +21,6 @@ function NavIcon({ nav }: { nav: NavKey }) {
     ASESMEN: <path d="M12 2l3 6 6.5.9-4.7 4.6L18 20l-6-3.4L6 20l1.2-6.5L2.5 8.9 9 8l3-6Z" />,
     TUGAS: <path d="M9 3h6l1 3H8l1-3ZM6 6h12v15H6zM9 11h6M9 15h6" />,
     MATERI: <path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H18a2 2 0 0 1 2 2v11.5A2.5 2.5 0 0 1 17.5 19H7.5A2.5 2.5 0 0 1 5 16.5v-11ZM8 7h8M8 11h8M8 15h5" />,
-    LAPORAN: <path d="M6 2h9l5 5v15H6V2Zm9 0v5h5M9 13h6M9 17h4" />,
     PERFORMA: <path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4" />,
   };
   return (
@@ -48,7 +47,6 @@ function SidebarNavItems({
     DASHBOARD: "DASHBOARD",
     AKUN: "AKUN",
     KELAS: "KELAS",
-    LAPORAN: "LAPORAN",
     PERFORMA: "PERFORMA",
   };
 
@@ -115,7 +113,6 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
     { key: "ASESMEN", label: "Asesmen", href: "/super-admin/asesmen" },
     { key: "TUGAS", label: "Tugas", href: "/super-admin/tugas" },
     { key: "MATERI", label: "Materi", href: "/super-admin/materi" },
-    { key: "LAPORAN", label: "Laporan", href: "/super-admin?tab=LAPORAN" },
     { key: "PERFORMA", label: "Performa Akademik", href: "/super-admin?tab=PERFORMA" },
   ];
 

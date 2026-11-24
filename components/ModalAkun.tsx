@@ -69,6 +69,9 @@ export default function ModalAkun({ open, onClose, onSuccess, mode, defaultRole 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const originalNomorInduk = role === "SISWA" ? initialData?.nis ?? "" : initialData?.nik ?? "";
+  const shouldValidateNomorInduk = mode === "create" || nomorInduk !== originalNomorInduk;
+
   useEffect(() => {
     if (!open) return;
 
@@ -145,6 +148,11 @@ export default function ModalAkun({ open, onClose, onSuccess, mode, defaultRole 
 
     if (!nama.trim()) {
       setError("Nama wajib diisi.");
+      return;
+    }
+    const minimumNomorInduk = role === "SISWA" ? 10 : 16;
+    if (shouldValidateNomorInduk && !new RegExp(`^\\d{${minimumNomorInduk},}$`).test(nomorInduk)) {
+      setError(`${role === "SISWA" ? "NIS" : "NIK"} wajib berupa angka dan minimal ${minimumNomorInduk} digit.`);
       return;
     }
     if (role === "SISWA" && mode === "create" && !kelasReferensiId) {
@@ -227,8 +235,17 @@ export default function ModalAkun({ open, onClose, onSuccess, mode, defaultRole 
           label={role === "SISWA" ? "NIS" : "NIK"}
           value={nomorInduk}
           onChange={(e) => setNomorInduk(e.target.value)}
+          inputMode="numeric"
+          pattern={shouldValidateNomorInduk ? (role === "SISWA" ? "[0-9]{10,}" : "[0-9]{16,}") : undefined}
+          minLength={shouldValidateNomorInduk ? (role === "SISWA" ? 10 : 16) : undefined}
           required
         />
+        {mode === "create" && (
+          <p className="-mt-2 text-xs leading-relaxed text-[var(--danger)]">
+            {role === "SISWA" ? "Peringatan: NIS minimal 10 digit angka." : "Peringatan: NIK minimal 16 digit angka."}
+            {" "}Angka lebih panjang diperbolehkan; akun tidak dapat dibuat jika kurang digit atau mengandung karakter selain angka.
+          </p>
+        )}
         {mode === "create" && (
           <p className="-mt-2 rounded-md border border-[var(--border)] bg-[var(--tint)] px-3 py-2 text-xs leading-relaxed text-[var(--muted)]">
             Password awal otomatis sama dengan {role === "SISWA" ? "NIS" : "NIK"}. Saat login pertama, akun akan diminta membuat password baru.

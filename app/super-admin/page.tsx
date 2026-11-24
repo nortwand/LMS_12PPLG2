@@ -7,7 +7,6 @@ import KelasCard, { KelasData } from "@/components/KelasCard";
 import ModalKelas from "@/components/ModalKelas";
 import { AkunData } from "@/components/AkunCard";
 import ModalAkun from "@/components/ModalAkun";
-import LaporanCard, { LaporanData } from "@/components/LaporanCard";
 import Modal from "@/components/ui/Modal";
 import { showAlert, showConfirm } from "@/lib/dialog";
 
@@ -48,10 +47,10 @@ const TH = "pb-3 pr-3 font-medium";
 const TD = "py-3 pr-3";
 const PANEL = "rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5";
 
-type Tab = "DASHBOARD" | "KELAS" | "AKUN" | "LAPORAN" | "PERFORMA";
+type Tab = "DASHBOARD" | "KELAS" | "AKUN" | "PERFORMA";
 
 interface AdminDashboardData {
-  statistik: { kelas: number; siswa: number; guru: number; asesmen: number; tugas: number; mapel: number; laporanPending: number; kuis: number; ujian: number; rataRataNilai: number; submissionDinilai: number; tugasDibuat: number; tugasDikumpulkan: number };
+  statistik: { kelas: number; siswa: number; guru: number; asesmen: number; tugas: number; mapel: number; kuis: number; ujian: number; rataRataNilai: number; submissionDinilai: number; tugasDibuat: number; tugasDikumpulkan: number };
   akunTerbaru: { id: string; nama: string; email: string; role: "SISWA" | "GURU"; createdAt: string }[];
   aktivitas: { periodeHari: number; userAktif: number; siswaAktif: number; guruAktif: number; aktivitasHarian: { tanggal: string; asesmen: number; tugas: number; submission: number; userAktif: number }[] };
 }
@@ -75,7 +74,6 @@ function TabIcon({ tab }: { tab: Tab }) {
     DASHBOARD: <path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z" />,
     KELAS: <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />,
     AKUN: <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6" />,
-    LAPORAN: <path d="M6 2h9l5 5v15H6V2Zm9 0v5h5M9 13h6M9 17h4" />,
     PERFORMA: <path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4" />,
   };
   return (
@@ -89,7 +87,6 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "DASHBOARD", label: "Dashboard" },
   { key: "KELAS", label: "Buat Kelas" },
   { key: "AKUN", label: "Daftar Akun" },
-  { key: "LAPORAN", label: "Laporan" },
   { key: "PERFORMA", label: "Performa Akademik" },
 ];
 
@@ -336,7 +333,6 @@ function SuperAdminDashboardContent() {
   const [guruList, setGuruList] = useState<AkunData[]>([]);
   const [mapelList, setMapelList] = useState<{ id: string; nama: string }[]>([]);
   const [kelasReferensiList, setKelasReferensiList] = useState<{ id: string; label: string; jenjang: string; tingkat: number | null; jurusan: { nama: string } | null }[]>([]);
-  const [laporanList, setLaporanList] = useState<LaporanData[]>([]);
   const [dashboardData, setDashboardData] = useState<AdminDashboardData | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -437,10 +433,6 @@ function SuperAdminDashboardContent() {
           const mapelData = await mapelRes.json();
           setMapelList(mapelData.data ?? []);
         }
-      } else if (tab === "LAPORAN") {
-        const res = await fetch("/api/lupa-password");
-        const data = await res.json();
-        setLaporanList(data.data ?? []);
       } else if (tab === "PERFORMA") {
         const res = await fetch("/api/admin/dashboard");
         const data = await res.json();
@@ -618,7 +610,6 @@ function SuperAdminDashboardContent() {
         ["Asesmen", dashboardData.statistik.asesmen, "Kuis dan ujian", "KELAS"],
         ["Tugas", dashboardData.statistik.tugas, "Tugas dibuat", "KELAS"],
         ["Mata Pelajaran", dashboardData.statistik.mapel, "Mapel tersedia", "GURU"],
-        ["Laporan Pending", dashboardData.statistik.laporanPending, "Perlu ditinjau", "LAPORAN"],
         ["Rata-rata Nilai", dashboardData.statistik.rataRataNilai, "Dari asesmen dinilai", "PERFORMA"],
       ] as [string, number, string, string][])
     : [];
@@ -1191,15 +1182,6 @@ function SuperAdminDashboardContent() {
               </section>
             )}
 
-            {!loading && activeTab === "LAPORAN" && (
-              <div className="space-y-3">
-                {laporanList.length === 0 ? (
-                  <p className="text-sm text-[var(--muted)]">Tidak ada laporan lupa password saat ini.</p>
-                ) : (
-                  laporanList.map((l) => <LaporanCard key={l.id} data={l} onUpdated={() => loadTabData("LAPORAN")} />)
-                )}
-              </div>
-            )}
           </div>
         </div>
       </div>

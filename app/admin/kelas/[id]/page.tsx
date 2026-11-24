@@ -43,7 +43,7 @@ const STYLES = `
 const FONT = { fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" };
 const SHELL = "lp flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]";
 
-type AdminTab = "DASHBOARD" | "KELAS" | "AKUN" | "SISWA" | "GURU" | "LAPORAN" | "PERFORMA";
+type AdminTab = "DASHBOARD" | "KELAS" | "AKUN" | "SISWA" | "GURU" | "PERFORMA";
 type GuruNav = "KELAS" | "ASESMEN" | "TUGAS" | "PROFILE";
 
 function GuruNavIcon({ nav }: { nav: GuruNav }) {
@@ -68,7 +68,6 @@ function TabIcon({ tab }: { tab: AdminTab }) {
     AKUN: <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6" />,
     SISWA: <path d="M12 3 2 8l10 5 8-4v6M6 10.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-5.5" />,
     GURU: <path d="M4 19V5a2 2 0 0 1 2-2h11l3 3v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z M9 8h7 M9 12h7 M9 16h4" />,
-    LAPORAN: <path d="M6 2h9l5 5v15H6V2Zm9 0v5h5M9 13h6M9 17h4" />,
     PERFORMA: <path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4" />,
   };
 
@@ -83,7 +82,6 @@ const ADMIN_TABS: { key: AdminTab; label: string }[] = [
   { key: "DASHBOARD", label: "Dashboard" },
   { key: "KELAS", label: "Buat Kelas" },
   { key: "AKUN", label: "Daftar Akun" },
-  { key: "LAPORAN", label: "Laporan" },
   { key: "PERFORMA", label: "Performa Akademik" },
 ];
 
