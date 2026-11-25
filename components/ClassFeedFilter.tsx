@@ -16,14 +16,18 @@ export default function ClassFeedFilter({
   value,
   onChange,
   themed = false,
+  includeAssessments = true,
 }: {
   value: ClassFeedType;
   onChange: (value: ClassFeedType) => void;
   themed?: boolean;
+  includeAssessments?: boolean;
 }) {
+  const filters = includeAssessments ? FILTERS : FILTERS.filter((filter) => filter.value !== "ASESMEN");
+
   return (
     <div aria-label="Filter aktivitas kelas" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-      {FILTERS.map((filter) => (
+      {filters.map((filter) => (
         <button
           key={filter.value}
           type="button"

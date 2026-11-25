@@ -9,7 +9,9 @@
     "lint": "eslint",
     "migrate:super-admin:local": "tsx prisma/migrate-super-admin-local.ts",
     "seed:super-admin:local": "tsx prisma/seed-super-admin.ts",
-    "verify:super-admin:local": "tsx prisma/verify-super-admin-local.ts"
+    "verify:super-admin:local": "tsx prisma/verify-super-admin-local.ts",
+    "reset:super-admin:local": "tsx prisma/reset-super-admin-local.ts",
+    "diagnose:login:local": "tsx prisma/diagnose-login-local.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.9.1",

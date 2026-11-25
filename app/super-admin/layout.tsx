@@ -59,7 +59,7 @@ function SidebarNavItems({
           : (selectedTab ?? "DASHBOARD") === dashboardTab[item.key];
         const active = pathname === "/super-admin" && isDashboardTab
           ? isSelectedDashboardTab
-          : item.key === "KELAS" && pathname.startsWith("/super-admin/kelas/")
+          : item.key === "KELAS" && (pathname === "/super-admin/kelas" || pathname.startsWith("/super-admin/kelas/"))
             ? true
             : !isDashboardTab && pathname.startsWith(item.href);
         return (

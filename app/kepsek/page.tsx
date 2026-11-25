@@ -5,12 +5,11 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import KelasCard, { KelasData } from "@/components/KelasCard";
 import { AkunData } from "@/components/AkunCard";
-import AsesmenCard, { AsesmenData } from "@/components/Asesmencard";
 import Badge from "@/components/ui/Badge";
-import { Avatar, Btn as Button, INPUT, LABEL, PageTitle, PANEL, STYLES, ThemeToggle } from "@/app/guru/_ui";
+import { Btn as Button, INPUT, LABEL, PageTitle, PANEL } from "@/app/guru/_ui";
+import KepsekShell from "@/components/KepsekShell";
 
-type Tab = "DASHBOARD" | "KELAS" | "AKUN" | "ASESMEN" | "PERFORMA";
-type KepsekAsesmen = AsesmenData & { guru: { id: string; nama: string } };
+type Tab = "DASHBOARD" | "KELAS" | "AKUN" | "PERFORMA";
 
 interface AdminDashboardData {
   statistik: { kelas: number; siswa: number; guru: number; asesmen: number; tugas: number; mapel: number; kuis: number; ujian: number; rataRataNilai: number; submissionDinilai: number; tugasDibuat: number; tugasDikumpulkan: number };
@@ -30,34 +29,9 @@ function normalizeDashboardData(data: (Omit<AdminDashboardData, "aktivitas"> & {
   };
 }
 
-function TabIcon({ tab }: { tab: Tab }) {
-  const paths: Record<Tab, React.ReactNode> = {
-    DASHBOARD: <path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z" />,
-    KELAS: <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />,
-    AKUN: <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6" />,
-    ASESMEN: <path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 4h4m-4 4h4m-4 4h4" />,
-    PERFORMA: <path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4" />,
-  };
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px] flex-shrink-0">
-      {paths[tab]}
-    </svg>
-  );
-}
-
-const TABS: { key: Tab; label: string }[] = [
-  { key: "DASHBOARD", label: "Dashboard" },
-  { key: "KELAS", label: "Kelas" },
-  { key: "AKUN", label: "Daftar Akun" },
-  { key: "ASESMEN", label: "Asesmen" },
-  { key: "PERFORMA", label: "Performa Akademik" },
-];
-
 function KepsekDashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("DASHBOARD");
   const [me, setMe] = useState<{ nama: string; role: string; fotoProfil: string | null } | null>(null);
 
@@ -65,7 +39,6 @@ function KepsekDashboardContent() {
   const [siswaList, setSiswaList] = useState<AkunData[]>([]);
   const [guruList, setGuruList] = useState<AkunData[]>([]);
   const [akunRole, setAkunRole] = useState<"SISWA" | "GURU">("SISWA");
-  const [asesmenList, setAsesmenList] = useState<KepsekAsesmen[]>([]);
   const [mapelList, setMapelList] = useState<{ id: string; nama: string }[]>([]);
   const [kelasReferensiList, setKelasReferensiList] = useState<{ label: string; jenjang: string; tingkat: number | null; jurusan: { nama: string } | null }[]>([]);
   const [dashboardData, setDashboardData] = useState<AdminDashboardData | null>(null);
@@ -93,7 +66,7 @@ function KepsekDashboardContent() {
       setActiveTab("AKUN");
       return;
     }
-    if (tab && TABS.some((item) => item.key === tab)) {
+    if (tab && ["DASHBOARD", "KELAS", "AKUN", "PERFORMA"].includes(tab)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setActiveTab(tab as Tab);
     }
@@ -140,10 +113,6 @@ function KepsekDashboardContent() {
           const mapelData = await mapelRes.json();
           setMapelList(mapelData.data ?? []);
         }
-      } else if (tab === "ASESMEN") {
-        const res = await fetch("/api/asesmen");
-        const data = await res.json();
-        setAsesmenList(data.data ?? []);
       }
     } catch {
       setLoadError(true);
@@ -152,15 +121,13 @@ function KepsekDashboardContent() {
     }
   }
 
-  async function handleLogout() {
-    await fetch("/api/auth", { method: "DELETE" });
-    router.push("/login");
-    router.refresh();
-  }
-
-  function openTab(tab: Tab) {
-    setActiveTab(tab);
-    setSidebarOpen(false);
+  function openTab(tab: Tab | "SISWA" | "GURU") {
+    if (tab === "SISWA" || tab === "GURU") {
+      setAkunRole(tab);
+      setActiveTab("AKUN");
+    } else {
+      setActiveTab(tab);
+    }
   }
 
   const jurusanOptions = Array.from(new Set(kelasReferensiList.map((kelas) => kelas.jurusan?.nama).filter(Boolean))) as string[];
@@ -184,69 +151,8 @@ function KepsekDashboardContent() {
     const cocokSearch = !query || [guru.nama, guru.email, guru.nik ?? ""].some((value) => value.toLowerCase().includes(query));
     return cocokMapel && cocokSearch;
   });
-  const asesmenByGuru = Array.from(asesmenList.reduce((groups, asesmen) => {
-    const group = groups.get(asesmen.guru.id) ?? { guru: asesmen.guru, asesmen: [] as KepsekAsesmen[] };
-    group.asesmen.push(asesmen);
-    groups.set(asesmen.guru.id, group);
-    return groups;
-  }, new Map<string, { guru: KepsekAsesmen["guru"]; asesmen: KepsekAsesmen[] }>()).values());
-
   return (
-    <div className="lp flex min-h-screen flex-col overflow-x-hidden bg-[var(--bg)] text-[var(--fg)]" style={{ fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" }}>
-      <style>{STYLES}</style>
-      <header className="sticky top-0 z-40 h-14 border-b border-[var(--border)] bg-[var(--bg)]">
-        <div className="flex h-full items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={() => setSidebarOpen((value) => !value)} aria-label="Buka menu Kepsek" aria-expanded={sidebarOpen} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md hover:bg-[var(--tint)] lg:hidden">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-5 w-5"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-            </button>
-            <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? "Perluas menu" : "Ciutkan menu"} aria-expanded={!sidebarCollapsed} className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--muted)] hover:bg-[var(--tint)] hover:text-[var(--fg)] lg:flex">
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={`h-5 w-5 transition-transform ${sidebarCollapsed ? "rotate-180" : ""}`}><path d="m14 18-6-6 6-6M20 4v16" /></svg>
-            </button>
-            <span className="text-base font-semibold tracking-tight">Studify</span>
-          </div>
-          <div className="flex items-center gap-3">
-            {me && (
-              <div className="hidden text-right sm:block">
-                <p className="text-sm font-medium">{me.nama}</p>
-                <p className="text-xs text-[var(--muted)]">{me.role}</p>
-              </div>
-            )}
-            <div className="hidden sm:block"><Avatar src={me?.fotoProfil} nama={me?.nama ?? "Kepsek"} /></div>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
-
-      <div className="flex flex-1">
-        {sidebarOpen && <div onClick={() => setSidebarOpen(false)} aria-hidden="true" className="fixed inset-x-0 bottom-0 top-14 z-40 bg-[var(--fg)]/30 lg:hidden" />}
-
-        <aside
-          aria-label="Navigasi kepsek"
-          className={`fixed bottom-0 left-0 top-14 z-50 flex w-64 shrink-0 flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--bg)] p-3 transition-[width,transform] duration-150 ease-out ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:sticky lg:top-14 lg:z-10 lg:h-[calc(100vh-3.5rem)] lg:translate-x-0 ${sidebarCollapsed ? "lg:w-20" : "lg:w-64"}`}
-        >
-          <p className={`mb-2 px-3 pt-2 text-xs font-medium text-[var(--muted)] ${sidebarCollapsed ? "lg:sr-only" : ""}`}>Dashboard Kepsek</p>
-          <nav className="flex flex-col gap-1">
-              {TABS.map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => openTab(tab.key)}
-                  title={tab.label}
-                  className={`flex h-10 cursor-pointer items-center gap-3 rounded-md px-3 text-left text-sm font-medium transition-colors ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""} ${activeTab === tab.key ? "bg-[var(--brand)] text-[var(--on-brand)]" : "text-[var(--muted)] hover:bg-[var(--tint)] hover:text-[var(--fg)]"}`}
-                >
-                  <TabIcon tab={tab.key} />
-                  <span className={sidebarCollapsed ? "lg:sr-only" : ""}>{tab.label}</span>
-                </button>
-              ))}
-          </nav>
-          <Button size="md" variant="outline" onClick={handleLogout} title="Keluar" className={`mt-auto w-full ${sidebarCollapsed ? "lg:px-0" : ""}`}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M10 17l5-5-5-5M15 12H3M21 4v16" /></svg>
-            <span className={sidebarCollapsed ? "lg:sr-only" : ""}>Keluar</span>
-          </Button>
-        </aside>
-
-        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:py-6">
-          <div className="mx-auto max-w-6xl">
+    <KepsekShell activeTab={activeTab}>
           {loading && <p role="status" aria-live="polite" className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">Memuat data...</p>}
           {!loading && loadError && <p role="alert" className="rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--fg)]">Data belum dapat dimuat. Coba pilih tab ini kembali.</p>}
 
@@ -268,7 +174,7 @@ function KepsekDashboardContent() {
                   ["Mata Pelajaran", dashboardData.statistik.mapel, "Mapel tersedia", "GURU"],
                   ["Rata-rata Nilai", dashboardData.statistik.rataRataNilai, "Dari asesmen dinilai", "PERFORMA"],
                 ].map(([label, value, caption, tab]) => (
-                  <button key={label as string} type="button" onClick={() => openTab(tab as Tab)} className="min-h-24 bg-[var(--surface)] p-4 text-left transition-colors hover:bg-[var(--tint)]">
+                  <button key={label as string} type="button" onClick={() => openTab(tab as Tab | "SISWA" | "GURU")} className="min-h-24 bg-[var(--surface)] p-4 text-left transition-colors hover:bg-[var(--tint)]">
                     <p className="text-xs font-medium text-[var(--muted)]">{label}</p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums text-[var(--fg)]">{value}</p>
                     <p className="mt-1 text-xs text-[var(--muted)]">{caption}</p>
@@ -535,57 +441,7 @@ function KepsekDashboardContent() {
             </div>
           )}
 
-          {!loading && activeTab === "ASESMEN" && (
-            <div className="space-y-4">
-              <div>
-                <h1 className="text-xl font-semibold text-[var(--fg)]">Asesmen Guru</h1>
-                <p className="mt-1 text-sm text-[var(--muted)]">Pilih guru untuk melihat seluruh asesmen yang dibuatnya.</p>
-              </div>
-              {asesmenByGuru.length === 0 ? (
-                <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4">
-                  <p className="text-sm text-[var(--muted)]">Belum ada asesmen yang dibuat guru.</p>
-                </div>
-              ) : (
-                asesmenByGuru.map(({ guru, asesmen }) => {
-                  const expanded = expandedGuruId === guru.id;
-                  return (
-                    <section key={guru.id} className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedGuruId(expanded ? null : guru.id)}
-                        aria-expanded={expanded}
-                        className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-4 p-4 text-left hover:bg-[var(--tint)]"
-                      >
-                        <span className="flex min-w-0 items-center gap-3">
-                          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-sm font-bold text-[var(--link)]">{guru.nama.charAt(0)}</span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-bold text-[var(--fg)]">{guru.nama}</span>
-                            <span className="block text-xs text-[var(--muted)]">{asesmen.length} asesmen</span>
-                          </span>
-                        </span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-5 w-5 flex-shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
-                      </button>
-                      {expanded && (
-                        <div className="border-t border-[var(--border)] p-4">
-                          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {asesmen.map((item) => <AsesmenCard key={item.id} data={item} basePath="/kepsek/asesmen" />)}
-                          </div>
-                        </div>
-                      )}
-                    </section>
-                  );
-                })
-              )}
-            </div>
-          )}
-          </div>
-        </main>
-      </div>
-
-      <footer className="mt-auto border-t border-[var(--border)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6"><span className="font-medium text-[var(--fg)]">Studify</span><span>© 2026 Studify. All Rights Reserved.</span></div>
-      </footer>
-    </div>
+    </KepsekShell>
   );
 }
 

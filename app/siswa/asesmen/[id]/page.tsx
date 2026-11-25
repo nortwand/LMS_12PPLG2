@@ -277,26 +277,26 @@ export default function SiswaAsesmenKerjakanPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className={`${PANEL} flex flex-wrap items-center justify-between gap-3`}>
-        <div>
+    <div className="mx-auto w-full max-w-5xl space-y-5">
+      <section className={`${PANEL} flex flex-wrap items-center justify-between gap-4 rounded-xl p-5 sm:p-6`}>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-lg font-semibold">{asesmen.judul}</p>
+            <h1 className="break-words text-lg font-semibold tracking-tight">{asesmen.judul}</h1>
             <Badge tone="amber">Sedang Mengerjakan {isKuis ? "Kuis" : "Ujian Online"}</Badge>
           </div>
-          <p className="mt-0.5 text-sm text-[var(--muted)]">Mapel - {asesmen.mapel?.nama ?? "-"}</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">{asesmen.mapel?.nama ?? "Umum"}</p>
         </div>
         {asesmen.durasiMenit && (
-          <div className={`rounded-md border px-4 py-2 text-right ${sisaDetik <= 300 ? "border-[var(--danger)] bg-[var(--tint)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+          <div className={`min-w-32 rounded-lg border px-4 py-2.5 text-right ${sisaDetik <= 300 ? "border-[var(--danger)] bg-[var(--tint)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
             <p className="text-[10px] font-medium uppercase text-[var(--muted)]">Sisa Waktu</p>
             <p className={`text-lg font-semibold tabular-nums ${sisaDetik <= 300 ? "text-[var(--danger)]" : "text-[var(--fg)]"}`}>{formatTimer(sisaDetik)}</p>
             {sisaDetik <= 300 && <p className="text-[10px] font-semibold text-[var(--danger)]">Waktu hampir habis!</p>}
           </div>
         )}
-      </div>
+      </section>
 
-      {(
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+      <section className={`${PANEL} space-y-3 rounded-xl p-4`}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <input
             value={search}
             onChange={(e) => {
@@ -304,25 +304,29 @@ export default function SiswaAsesmenKerjakanPage() {
               setActiveIndex(0);
             }}
             placeholder="Cari soal..."
-            className={`${INPUT} min-w-[140px] flex-1`}
+            aria-label="Cari soal"
+            className={`${INPUT} min-w-0 flex-1`}
           />
-          <div className="flex items-center gap-1">
-            <button type="button" aria-label="Soal sebelumnya" onClick={() => setActiveIndex((i) => Math.max(0, i - 1))} disabled={activeIndex === 0} className="h-9 cursor-pointer rounded-md border border-[var(--border-strong)] px-3 text-xs font-medium text-[var(--fg)] disabled:opacity-40">
-              {"<<"}
-            </button>
-            <span className="px-2 text-xs font-medium tabular-nums text-[var(--muted)]">
-              {soalTerfilter.length === 0 ? "0/0" : `${activeIndex + 1}/${soalTerfilter.length}`}
-            </span>
-            <button type="button" aria-label="Soal berikutnya" onClick={() => setActiveIndex((i) => Math.min(soalTerfilter.length - 1, i + 1))} disabled={activeIndex >= soalTerfilter.length - 1} className="h-9 cursor-pointer rounded-md border border-[var(--border-strong)] px-3 text-xs font-medium text-[var(--fg)] disabled:opacity-40">
-              {">>"}
-            </button>
+          <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
+            <div className="flex items-center gap-2">
+              <button type="button" aria-label="Soal sebelumnya" title="Soal sebelumnya" onClick={() => setActiveIndex((i) => Math.max(0, i - 1))} disabled={activeIndex === 0} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[var(--border-strong)] text-[var(--fg)] transition-colors hover:bg-[var(--tint)] disabled:cursor-not-allowed disabled:opacity-40">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="m15 18-6-6 6-6" /></svg>
+              </button>
+              <span className="min-w-14 text-center text-xs font-medium tabular-nums text-[var(--muted)]">
+                {soalTerfilter.length === 0 ? "0 / 0" : `${activeIndex + 1} / ${soalTerfilter.length}`}
+              </span>
+              <button type="button" aria-label="Soal berikutnya" title="Soal berikutnya" onClick={() => setActiveIndex((i) => Math.min(soalTerfilter.length - 1, i + 1))} disabled={activeIndex >= soalTerfilter.length - 1} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[var(--border-strong)] text-[var(--fg)] transition-colors hover:bg-[var(--tint)] disabled:cursor-not-allowed disabled:opacity-40">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="m9 18 6-6-6-6" /></svg>
+              </button>
+            </div>
             <button
+              type="button"
               onClick={() => setShowGrid((v) => !v)}
               title={showGrid ? "Tutup daftar soal" : "Buka daftar soal"}
               aria-label={showGrid ? "Tutup daftar soal" : "Buka daftar soal"}
-              className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border transition-colors ${showGrid ? "border-[var(--brand)] bg-[var(--tint)] text-[var(--brand)]" : "border-[var(--border-strong)] text-[var(--muted)] hover:bg-[var(--tint)]"}`}
+              className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border transition-colors ${showGrid ? "border-[var(--brand)] bg-[var(--tint)] text-[var(--brand)]" : "border-[var(--border-strong)] text-[var(--muted)] hover:bg-[var(--tint)]"}`}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
                 <rect x="3" y="3" width="7" height="7" rx="1" />
                 <rect x="14" y="3" width="7" height="7" rx="1" />
                 <rect x="3" y="14" width="7" height="7" rx="1" />
@@ -331,55 +335,70 @@ export default function SiswaAsesmenKerjakanPage() {
             </button>
           </div>
         </div>
-      )}
+      </section>
 
       {showGrid && (
-        <div className={`${PANEL} mt-2 grid grid-cols-6 gap-1.5 p-3 sm:grid-cols-10`}>
-          {soalTerfilter.map((s, i) => {
-            const dijawab = (jawabanMap[s.id]?.opsiIds.length ?? 0) > 0 || !!jawabanMap[s.id]?.jawabanEssay;
-            const ragu = jawabanMap[s.id]?.raguRagu;
-            return (
-              <button
-                key={s.id}
-                onClick={() => {
-                  setActiveIndex(i);
-                  setShowGrid(false);
-                }}
-                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-xs font-semibold ${i === activeIndex ? "bg-[var(--brand)] text-[var(--on-brand)]" : ragu ? "border border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" : dijawab ? "border border-emerald-300 bg-emerald-100 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]"}`}
-              >
-                {i + 1}
-              </button>
-            );
-          })}
-        </div>
+        <section className={`${PANEL} rounded-xl p-4`}>
+          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--muted)]">
+            <span className="font-semibold text-[var(--fg)]">Daftar soal</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[var(--brand)]" />Sedang dibuka</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />Sudah dijawab</span>
+            {!isKuis && <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-amber-400" />Ragu-ragu</span>}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {soalTerfilter.map((s, i) => {
+              const dijawab = (jawabanMap[s.id]?.opsiIds.length ?? 0) > 0 || !!jawabanMap[s.id]?.jawabanEssay;
+              const ragu = jawabanMap[s.id]?.raguRagu;
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => {
+                    setActiveIndex(i);
+                    setShowGrid(false);
+                  }}
+                  aria-label={`Buka soal ${i + 1}${dijawab ? ", sudah dijawab" : ""}${ragu ? ", ragu-ragu" : ""}`}
+                  aria-current={i === activeIndex ? "step" : undefined}
+                  className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-xs font-semibold transition-colors ${i === activeIndex ? "bg-[var(--brand)] text-[var(--on-brand)]" : ragu ? "border border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" : dijawab ? "border border-emerald-300 bg-emerald-100 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--tint)]"}`}
+                >
+                  {i + 1}
+                </button>
+              );
+            })}
+          </div>
+        </section>
       )}
 
-      <div className={`${PANEL} mt-4 min-h-[280px]`}>
+      <section className={`${PANEL} min-h-[280px] rounded-xl p-5 sm:p-7`}>
         {!currentSoal ? (
-          <p className="text-sm text-[var(--muted)]">Belum ada soal.</p>
+          <p className="py-10 text-center text-sm text-[var(--muted)]">{asesmen.soal.length > 0 ? "Tidak ada soal yang cocok dengan pencarian." : "Belum ada soal."}</p>
         ) : (
           <div>
-            <div className="flex items-start justify-between gap-2">
-              <Badge tone="gray">
-                {currentSoal.tipe === "PILIHAN_GANDA" ? "Pilihan Ganda" : currentSoal.tipe === "CHECKBOX" ? "Checkbox" : "Essay"}
-              </Badge>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+              <div className="flex items-center gap-2">
+                <Badge tone="gray">
+                  {currentSoal.tipe === "PILIHAN_GANDA" ? "Pilihan Ganda" : currentSoal.tipe === "CHECKBOX" ? "Checkbox" : "Essay"}
+                </Badge>
+                <span className="text-xs font-medium text-[var(--muted)]">Soal {activeIndex + 1} dari {soalTerfilter.length}</span>
+              </div>
               {!isKuis && (
                 <button
+                  type="button"
+                  aria-pressed={!!jawabanSaatIni?.raguRagu}
                   onClick={() => handleToggleRagu(currentSoal.id)}
-                  className={`h-9 cursor-pointer rounded-md border px-3 text-xs font-medium ${jawabanSaatIni?.raguRagu ? "border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" : "border-[var(--border-strong)] text-[var(--muted)] hover:bg-[var(--tint)]"}`}
+                  className={`h-9 cursor-pointer rounded-md border px-3 text-xs font-medium transition-colors ${jawabanSaatIni?.raguRagu ? "border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" : "border-[var(--border-strong)] text-[var(--muted)] hover:bg-[var(--tint)]"}`}
                 >
-                  Ragu-ragu
+                  {jawabanSaatIni?.raguRagu ? "Tandai tidak ragu" : "Ragu-ragu"}
                 </button>
               )}
             </div>
 
-            <p className="mt-3 text-sm font-semibold leading-6">
-              {activeIndex + 1}. {currentSoal.pertanyaan}
+            <p className="mt-5 whitespace-pre-wrap break-words text-base font-semibold leading-7 text-[var(--fg)]">
+              {currentSoal.pertanyaan}
             </p>
 
             {currentSoal.gambar && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={currentSoal.gambar} alt="Gambar soal" className="mt-3 max-h-64 rounded-xl object-contain" />
+              <img src={currentSoal.gambar} alt="Gambar soal" className="mx-auto mt-5 block max-h-80 max-w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] object-contain p-2" />
             )}
 
             {currentSoal.tipe === "ESSAY" ? (
@@ -389,25 +408,26 @@ export default function SiswaAsesmenKerjakanPage() {
                 onBlur={() => !isKuis && simpanJawaban(currentSoal.id, { jawabanEssay: jawabanMap[currentSoal.id]?.jawabanEssay ?? "" })}
                 rows={5}
                 placeholder="Tulis jawabanmu di sini..."
-                className="mt-4 min-h-32 w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-3 text-sm text-[var(--fg)] placeholder:text-[var(--muted)] focus:border-[var(--brand)]"
+                aria-label="Jawaban essay"
+                className="mt-5 min-h-36 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 text-sm leading-6 text-[var(--fg)] placeholder:text-[var(--muted)] outline-none transition focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/20"
               />
             ) : (
-              <div className="mt-4 space-y-2">
+              <div className="mt-5 space-y-2.5">
                 {currentSoal.opsi.map((o) => {
                   const dipilih = jawabanSaatIni?.opsiIds.includes(o.id) ?? false;
                   return (
-                    <label key={o.id} className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm transition-colors ${dipilih ? "border-[var(--brand)] bg-[var(--tint)]" : "border-[var(--border)] hover:bg-[var(--tint)]"}`}>
+                    <label key={o.id} className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3.5 text-sm leading-6 transition-colors ${dipilih ? "border-[var(--brand)] bg-[var(--tint)]" : "border-[var(--border)] hover:bg-[var(--tint)]"}`}>
                       <input
                         type={currentSoal.tipe === "PILIHAN_GANDA" ? "radio" : "checkbox"}
                         checked={dipilih}
-                        className="accent-[var(--brand)]"
+                        className="mt-1 h-4 w-4 shrink-0 accent-[var(--brand)]"
                         onChange={() =>
                           currentSoal.tipe === "PILIHAN_GANDA"
                             ? handlePilihOpsiPG(currentSoal.id, o.id)
                             : handleToggleOpsiCB(currentSoal.id, o.id)
                         }
                       />
-                      <span>{o.teks}</span>
+                      <span className="min-w-0 break-words">{o.teks}</span>
                     </label>
                   );
                 })}
@@ -422,7 +442,7 @@ export default function SiswaAsesmenKerjakanPage() {
             )}
           </div>
         )}
-      </div>
+      </section>
 
       {!isKuis && (
         <div className="mt-4 flex justify-end">

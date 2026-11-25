@@ -51,6 +51,8 @@ export default function ModalAkun({ open, onClose, onSuccess, mode, defaultRole 
   const [email, setEmail] = useState("");
   const [nama, setNama] = useState("");
   const [nomorInduk, setNomorInduk] = useState("");
+  const [passwordBaru, setPasswordBaru] = useState("");
+  const [showPasswordBaru, setShowPasswordBaru] = useState(false);
   const [tanggalLahir, setTanggalLahir] = useState("");
   const [jenisKelamin, setJenisKelamin] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
@@ -95,6 +97,8 @@ export default function ModalAkun({ open, onClose, onSuccess, mode, defaultRole 
       setEmail(initialData.email);
       setNama(initialData.nama);
       setNomorInduk(initialData.role === "SISWA" ? initialData.nis ?? "" : initialData.nik ?? "");
+      setPasswordBaru("");
+      setShowPasswordBaru(false);
       setTanggalLahir(initialData.tanggalLahir ? initialData.tanggalLahir.split("T")[0] : "");
       setJenisKelamin(initialData.jenisKelamin ?? "");
       setDeskripsi(initialData.deskripsi ?? "");
@@ -107,6 +111,8 @@ export default function ModalAkun({ open, onClose, onSuccess, mode, defaultRole 
       setEmail("");
       setNama("");
       setNomorInduk("");
+      setPasswordBaru("");
+      setShowPasswordBaru(false);
       setTanggalLahir("");
       setJenisKelamin("");
       setDeskripsi("");
@@ -163,6 +169,10 @@ export default function ModalAkun({ open, onClose, onSuccess, mode, defaultRole 
       setError("Pilih mapel kalau sudah menambahkan kelas yang diampu.");
       return;
     }
+    if (passwordBaru && !/^(?=.*[A-Za-z])(?=.*\d).{6,}$/.test(passwordBaru)) {
+      setError("Password minimal 6 karakter dan harus kombinasi huruf dan angka.");
+      return;
+    }
 
     setLoading(true);
     try {
@@ -178,6 +188,7 @@ export default function ModalAkun({ open, onClose, onSuccess, mode, defaultRole 
         deskripsi: deskripsi || null,
         fotoProfil: fotoProfil || null,
       };
+      if (mode === "edit" && passwordBaru) body.passwordBaru = passwordBaru;
 
       if (role === "SISWA") {
         body.nis = nomorInduk;
@@ -250,6 +261,31 @@ export default function ModalAkun({ open, onClose, onSuccess, mode, defaultRole 
           <p className="-mt-2 rounded-md border border-[var(--border)] bg-[var(--tint)] px-3 py-2 text-xs leading-relaxed text-[var(--muted)]">
             Password awal otomatis sama dengan {role === "SISWA" ? "NIS" : "NIK"}. Saat login pertama, akun akan diminta membuat password baru.
           </p>
+        )}
+        {mode === "edit" && (
+          <div className="space-y-1.5">
+            <label htmlFor="akun-password-baru" className="block text-xs font-semibold text-[var(--muted)]">Password baru (opsional)</label>
+            <div className="relative">
+              <Input
+                id="akun-password-baru"
+                type={showPasswordBaru ? "text" : "password"}
+                value={passwordBaru}
+                onChange={(event) => setPasswordBaru(event.target.value)}
+                autoComplete="new-password"
+                placeholder="Kosongkan jika tidak ingin mengubah"
+                className="pr-14"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPasswordBaru((visible) => !visible)}
+                aria-label={showPasswordBaru ? "Sembunyikan password" : "Tampilkan password"}
+                className="absolute inset-y-0 right-0 px-3 text-xs font-medium text-[var(--muted)] hover:text-[var(--fg)]"
+              >
+                {showPasswordBaru ? "Sembunyi" : "Lihat"}
+              </button>
+            </div>
+            <p className="text-xs leading-relaxed text-[var(--muted)]">Minimal 6 karakter, harus mengandung huruf dan angka. Setelah direset, pengguna diminta mengganti password saat login berikutnya.</p>
+          </div>
         )}
         <Input label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required />
 

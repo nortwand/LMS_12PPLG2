@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
 import { Pill } from "@/app/guru/_ui";
 import PengumumanCard from "@/components/PengumumanCard";
 import TugasCard from "@/components/TugasCard";
@@ -100,7 +99,8 @@ export default function KurikulumKelasDetailPage() {
     acc[label].push(gm);
     return acc;
   }, {});
-  const visibleFeed = filterClassFeed(kelas.feed, feedFilter);
+  const classFeed = kelas.feed.filter((item) => item.tipe !== "ASESMEN");
+  const visibleFeed = filterClassFeed(classFeed, feedFilter);
 
   return (
     <KurikulumShell activeTab="KELAS"><div className="w-full space-y-5">
@@ -166,27 +166,13 @@ export default function KurikulumKelasDetailPage() {
         {section === null && (
           <div className="mt-6">
             <h2 className="mb-3 text-sm font-semibold text-[var(--fg)]">Aktivitas Kelas</h2>
-            <ClassFeedFilter value={feedFilter} onChange={setFeedFilter} />
+            <ClassFeedFilter value={feedFilter} onChange={setFeedFilter} includeAssessments={false} />
             <div className="mt-4 space-y-3">
-              {kelas.feed.length === 0 ? <p className="text-sm text-[var(--muted)]">Belum ada aktivitas di kelas ini.</p> : visibleFeed.length === 0 ? <p className="rounded-md border border-dashed border-[var(--border-strong)] p-4 text-sm text-[var(--muted)]">Tidak ada aktivitas dengan filter ini.</p> : visibleFeed.map((item, i) => {
+              {classFeed.length === 0 ? <p className="text-sm text-[var(--muted)]">Belum ada aktivitas di kelas ini.</p> : visibleFeed.length === 0 ? <p className="rounded-md border border-dashed border-[var(--border-strong)] p-4 text-sm text-[var(--muted)]">Tidak ada aktivitas dengan filter ini.</p> : visibleFeed.map((item, i) => {
                 if (item.tipe === "PENGUMUMAN") return <PengumumanCard key={`p-${i}`} data={item.data} currentUserId={me?.id ?? ""} />;
                 if (item.tipe === "MATERI") return <MateriCard key={`m-${i}`} data={item.data} />;
                 if (item.tipe === "TUGAS") return <TugasCard key={`t-${i}`} data={item.data} currentUserId={me?.id ?? ""} role="KURIKULUM" />;
-                const a = item.data;
-                return (
-                  <button
-                    key={`a-${i}`}
-                    onClick={() => router.push(`/kurikulum/asesmen/${a.id}`)}
-                    className="block w-full cursor-pointer rounded-md border border-[var(--border)] bg-[var(--surface)] p-4 text-left hover:bg-[var(--tint)]"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Badge tone="brand">{a.tipe === "KUIS" ? "Kuis" : "Ujian Online"}</Badge>
-                      {a.mapel && <Badge tone="gray">{a.mapel.nama}</Badge>}
-                    </div>
-                    <p className="mt-2 text-sm font-semibold text-[var(--fg)]">{a.judul}</p>
-                    <p className="mt-1 text-xs text-[var(--muted)]">{a._count?.soal ?? 0} soal · oleh {a.guru?.nama} — lihat ujian & jawaban siswa</p>
-                  </button>
-                );
+                return null;
               })}
             </div>
           </div>

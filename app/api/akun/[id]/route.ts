@@ -62,6 +62,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       kelasIds,
       nik,
       mapelId,
+      passwordBaru,
     } = body;
 
     const existing = await db.user.findUnique({ where: { id } });
@@ -94,11 +95,20 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       if (!rombel) return NextResponse.json({ error: "Kelas referensi (rombel) tidak ditemukan." }, { status: 404 });
     }
 
-    let newPasswordHash: string | undefined;
-    if (existing.role === "SISWA" && nis && nis !== existing.nis) {
-      newPasswordHash = await hashPassword(nis);
+    if (passwordBaru !== undefined && passwordBaru !== "" &&
+      (typeof passwordBaru !== "string" || !/^(?=.*[A-Za-z])(?=.*\d).{6,}$/.test(passwordBaru))) {
+      return NextResponse.json(
+        { error: "Password minimal 6 karakter dan harus kombinasi huruf dan angka." },
+        { status: 400 }
+      );
     }
-    if (existing.role === "GURU" && nik && nik !== existing.nik) {
+
+    let newPasswordHash: string | undefined;
+    if (passwordBaru) {
+      newPasswordHash = await hashPassword(passwordBaru);
+    } else if (existing.role === "SISWA" && nis && nis !== existing.nis) {
+      newPasswordHash = await hashPassword(nis);
+    } else if (existing.role === "GURU" && nik && nik !== existing.nik) {
       newPasswordHash = await hashPassword(nik);
     }
 
@@ -116,6 +126,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
           kelasReferensiId: existing.role === "SISWA" && kelasReferensiId ? kelasReferensiId : undefined,
           tanggalLahir: tanggalLahir ? new Date(tanggalLahir) : undefined,
           password: newPasswordHash ?? undefined,
+          passwordSementara: newPasswordHash ? true : undefined,
         },
       });
 
@@ -140,7 +151,15 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       return user;
     });
 
-    return NextResponse.json({ message: "Akun berhasil diperbarui.", data: updated });
+    return NextResponse.json({
+      message: "Akun berhasil diperbarui.",
+      data: {
+        id: updated.id,
+        email: updated.email,
+        nama: updated.nama,
+        role: updated.role,
+      },
+    });
   } catch (err: any) {
     const status = err.name === "UnauthorizedError" ? 401 : err.name === "ForbiddenError" ? 403 : 500;
     return NextResponse.json({ error: err.message ?? "Terjadi kesalahan." }, { status });

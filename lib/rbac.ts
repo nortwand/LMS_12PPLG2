@@ -60,7 +60,7 @@ export function getDashboardPath(role: Role): string {
     case "GURU":
       return "/guru";
     case "SISWA":
-      return "/siswa";
+      return "/siswa/dashboard";
     default:
       return "/login";
   }

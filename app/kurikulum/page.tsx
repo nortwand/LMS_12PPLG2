@@ -5,14 +5,12 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import KelasCard, { KelasData } from "@/components/KelasCard";
 import { AkunData } from "@/components/AkunCard";
-import AsesmenCard, { AsesmenData } from "@/components/Asesmencard";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import KurikulumShell from "@/components/KurikulumShell";
 import { STYLES } from "@/app/guru/_ui";
 
-type Tab = "DASHBOARD" | "KELAS" | "AKUN" | "ASESMEN" | "PERFORMA";
-type KurikulumAsesmen = AsesmenData & { guru: { id: string; nama: string } };
+type Tab = "DASHBOARD" | "KELAS" | "AKUN" | "PERFORMA";
 
 interface AdminDashboardData {
   statistik: { kelas: number; siswa: number; guru: number; asesmen: number; tugas: number; mapel: number; kuis: number; ujian: number; rataRataNilai: number; submissionDinilai: number; tugasDibuat: number; tugasDikumpulkan: number };
@@ -42,7 +40,6 @@ function KurikulumDashboardContent() {
   const [siswaList, setSiswaList] = useState<AkunData[]>([]);
   const [guruList, setGuruList] = useState<AkunData[]>([]);
   const [akunRole, setAkunRole] = useState<"SISWA" | "GURU">("SISWA");
-  const [asesmenList, setAsesmenList] = useState<KurikulumAsesmen[]>([]);
   const [mapelList, setMapelList] = useState<{ id: string; nama: string }[]>([]);
   const [kelasReferensiList, setKelasReferensiList] = useState<{ label: string; jenjang: string; tingkat: number | null; jurusan: { nama: string } | null }[]>([]);
   const [dashboardData, setDashboardData] = useState<AdminDashboardData | null>(null);
@@ -69,7 +66,7 @@ function KurikulumDashboardContent() {
       setActiveTab("AKUN");
       return;
     }
-    if (tab && ["DASHBOARD", "KELAS", "AKUN", "ASESMEN", "PERFORMA"].includes(tab)) {
+    if (tab && ["DASHBOARD", "KELAS", "AKUN", "PERFORMA"].includes(tab)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setActiveTab(tab as Tab);
     }
@@ -115,10 +112,6 @@ function KurikulumDashboardContent() {
           const mapelData = await mapelRes.json();
           setMapelList(mapelData.data ?? []);
         }
-      } else if (tab === "ASESMEN") {
-        const res = await fetch("/api/asesmen");
-        const data = await res.json();
-        setAsesmenList(data.data ?? []);
       }
     } catch {
       // silent fail
@@ -127,8 +120,13 @@ function KurikulumDashboardContent() {
     }
   }
 
-  function openTab(tab: Tab) {
-    setActiveTab(tab);
+  function openTab(tab: Tab | "SISWA" | "GURU") {
+    if (tab === "SISWA" || tab === "GURU") {
+      setAkunRole(tab);
+      setActiveTab("AKUN");
+    } else {
+      setActiveTab(tab);
+    }
   }
 
   const jurusanOptions = Array.from(new Set(kelasReferensiList.map((kelas) => kelas.jurusan?.nama).filter(Boolean))) as string[];
@@ -152,13 +150,6 @@ function KurikulumDashboardContent() {
     const cocokSearch = !query || [guru.nama, guru.email, guru.nik ?? ""].some((value) => value.toLowerCase().includes(query));
     return cocokMapel && cocokSearch;
   });
-  const asesmenByGuru = Array.from(asesmenList.reduce((groups, asesmen) => {
-    const group = groups.get(asesmen.guru.id) ?? { guru: asesmen.guru, asesmen: [] as KurikulumAsesmen[] };
-    group.asesmen.push(asesmen);
-    groups.set(asesmen.guru.id, group);
-    return groups;
-  }, new Map<string, { guru: KurikulumAsesmen["guru"]; asesmen: KurikulumAsesmen[] }>()).values());
-
   return (
     <KurikulumShell activeTab={activeTab === "AKUN" ? akunRole : activeTab}>
         <div className="min-w-0">
@@ -182,7 +173,7 @@ function KurikulumDashboardContent() {
                   ["Mata Pelajaran", dashboardData.statistik.mapel, "Mapel tersedia", "GURU"],
                   ["Rata-rata Nilai", dashboardData.statistik.rataRataNilai, "Dari asesmen dinilai", "PERFORMA"],
                 ].map(([label, value, caption, tab]) => (
-                  <button key={label as string} type="button" onClick={() => openTab(tab as Tab)} className="min-h-24 bg-[var(--surface)] p-4 text-left transition-colors hover:bg-[var(--tint)]">
+                  <button key={label as string} type="button" onClick={() => openTab(tab as Tab | "SISWA" | "GURU")} className="min-h-24 bg-[var(--surface)] p-4 text-left transition-colors hover:bg-[var(--tint)]">
                     <p className="text-xs font-medium text-[var(--muted)]">{label}</p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums text-[var(--fg)]">{value}</p>
                     <p className="mt-1 text-xs text-[var(--muted)]">{caption}</p>
@@ -444,49 +435,6 @@ function KurikulumDashboardContent() {
             </div>
           )}
 
-          {!loading && activeTab === "ASESMEN" && (
-            <div className="space-y-4">
-              <div>
-                <h1 className="text-xl font-semibold text-[var(--fg)]">Asesmen Guru</h1>
-                <p className="mt-1 text-sm text-[var(--muted)]">Pilih guru untuk melihat seluruh asesmen yang dibuatnya.</p>
-              </div>
-              {asesmenByGuru.length === 0 ? (
-                <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4">
-                  <p className="text-sm text-[var(--muted)]">Belum ada asesmen yang dibuat guru.</p>
-                </div>
-              ) : (
-                asesmenByGuru.map(({ guru, asesmen }) => {
-                  const expanded = expandedGuruId === guru.id;
-                  return (
-                    <section key={guru.id} className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedGuruId(expanded ? null : guru.id)}
-                        aria-expanded={expanded}
-                        className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-4 p-4 text-left hover:bg-[var(--tint)]"
-                      >
-                        <span className="flex min-w-0 items-center gap-3">
-                          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[var(--tint)] text-sm font-semibold text-[var(--link)]">{guru.nama.charAt(0)}</span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold text-[var(--fg)]">{guru.nama}</span>
-                            <span className="block text-xs text-[var(--muted)]">{asesmen.length} asesmen</span>
-                          </span>
-                        </span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-5 w-5 flex-shrink-0 text-[var(--muted)] transition-transform ${expanded ? "rotate-180" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
-                      </button>
-                      {expanded && (
-                        <div className="border-t border-[var(--border)] p-4">
-                          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {asesmen.map((item) => <AsesmenCard key={item.id} data={item} basePath="/kurikulum/asesmen" />)}
-                          </div>
-                        </div>
-                      )}
-                    </section>
-                  );
-                })
-              )}
-            </div>
-          )}
         </div>
     </KurikulumShell>
   );

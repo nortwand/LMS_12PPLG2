@@ -30,6 +30,7 @@ export default function SiswaLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [me, setMe] = useState<{ id: string; nama: string; role: string; fotoProfil: string | null } | null>(null);
 
   useEffect(() => {
@@ -106,6 +107,17 @@ export default function SiswaLayout({ children }: { children: React.ReactNode })
                 <path d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+              aria-label={sidebarCollapsed ? "Perluas menu siswa" : "Ciutkan menu siswa"}
+              aria-expanded={!sidebarCollapsed}
+              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--muted)] hover:bg-[var(--tint)] hover:text-[var(--fg)] lg:flex"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={`h-5 w-5 transition-transform ${sidebarCollapsed ? "rotate-180" : ""}`}>
+                <path d="m14 18-6-6 6-6M20 4v16" />
+              </svg>
+            </button>
             <span className="text-base font-semibold tracking-tight">Studify</span>
           </div>
 
@@ -131,11 +143,11 @@ export default function SiswaLayout({ children }: { children: React.ReactNode })
 
         <aside
           aria-label="Navigasi siswa"
-          className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--bg)] p-3 transition-transform duration-150 ease-out ${
+          className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--bg)] p-3 transition-[width,transform] duration-150 ease-out ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          } lg:sticky lg:top-14 lg:z-10 lg:h-[calc(100vh-3.5rem)] lg:translate-x-0`}
+          } lg:sticky lg:top-14 lg:z-10 lg:h-[calc(100vh-3.5rem)] lg:translate-x-0 ${sidebarCollapsed ? "lg:w-20" : "lg:w-64"}`}
         >
-          <p className="mb-2 px-3 pt-2 text-xs font-medium text-[var(--muted)]">Dashboard Siswa</p>
+          <p className={`mb-2 px-3 pt-2 text-xs font-medium text-[var(--muted)] ${sidebarCollapsed ? "lg:sr-only" : ""}`}>Dashboard Siswa</p>
           <nav className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => {
                 const active = isActive(item.href);
@@ -148,10 +160,11 @@ export default function SiswaLayout({ children }: { children: React.ReactNode })
                       void handleNavClick(event, item.href);
                     }}
                     aria-current={active ? "page" : undefined}
-                    className={`flex h-10 cursor-pointer items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors ${active ? "bg-[var(--brand)] text-[var(--on-brand)]" : "text-[var(--muted)] hover:bg-[var(--tint)] hover:text-[var(--fg)]"}`}
+                    title={sidebarCollapsed ? item.label : undefined}
+                    className={`flex h-10 cursor-pointer items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors ${sidebarCollapsed ? "lg:justify-center lg:px-0" : ""} ${active ? "bg-[var(--brand)] text-[var(--on-brand)]" : "text-[var(--muted)] hover:bg-[var(--tint)] hover:text-[var(--fg)]"}`}
                   >
                     <NavIcon nav={item.key} />
-                    {item.label}
+                    <span className={sidebarCollapsed ? "lg:sr-only" : ""}>{item.label}</span>
                   </Link>
                 );
               })}
@@ -160,12 +173,13 @@ export default function SiswaLayout({ children }: { children: React.ReactNode })
               size="md"
               onClick={handleLogout}
             variant="outline"
-            className="mt-auto w-full"
+            title="Keluar"
+            className={`mt-auto w-full ${sidebarCollapsed ? "lg:px-0" : ""}`}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
               <path d="M10 17l5-5-5-5M15 12H3M21 4v16" />
             </svg>
-            Keluar
+            <span className={sidebarCollapsed ? "lg:sr-only" : ""}>Keluar</span>
           </Btn>
         </aside>
 
