@@ -35,13 +35,14 @@ const roleLabel: Record<Role, string> = {
 };
 
 // ---- sidebar nav per role viewer ----
-type AdminTab = "DASHBOARD" | "KELAS" | "AKUN" | "PERFORMA" | "ASESMEN" | "TUGAS" | "MATERI";
+type AdminTab = "DASHBOARD" | "KELAS" | "AKUN" | "MAPEL" | "PERFORMA" | "ASESMEN" | "TUGAS" | "MATERI";
 type GuruSiswaNav = "DASHBOARD" | "KELAS" | "ASESMEN" | "TUGAS" | "PERFORMA" | "MATERI" | "PROFILE";
 
 const ADMIN_TABS: { key: AdminTab; label: string }[] = [
   { key: "DASHBOARD", label: "Dashboard" },
   { key: "KELAS", label: "Buat Kelas" },
   { key: "AKUN", label: "Daftar Akun" },
+  { key: "MAPEL", label: "Mata Pelajaran" },
   { key: "PERFORMA", label: "Performa Akademik" },
 ];
 const SUPER_ADMIN_TABS: { key: AdminTab; label: string }[] = [
@@ -101,6 +102,7 @@ function AdminIcon({ tab }: { tab: AdminTab }) {
     DASHBOARD: <path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z" />,
     KELAS: <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />,
     AKUN: <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6" />,
+    MAPEL: <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12ZM8 7h8M8 11h8M8 15h5" />,
     PERFORMA: <path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4" />,
     ASESMEN: <path d="M12 2l3 6 6.5.9-4.7 4.6L18 20l-6-3.4L6 20l1.2-6.5L2.5 8.9 9 8l3-6Z" />,
     TUGAS: <path d="M9 3h6l1 3H8l1-3ZM6 6h12v15H6zM9 11h6M9 15h6" />,

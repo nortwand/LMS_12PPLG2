@@ -11,13 +11,14 @@ import { STYLES, ThemeToggle, Avatar } from "@/app/super-admin/_ui";
   header, sidebar, dan footer. Halaman anak cukup memakai var(--...).
 */
 
-type NavKey = "DASHBOARD" | "AKUN" | "KELAS" | "ASESMEN" | "TUGAS" | "MATERI" | "PERFORMA";
+type NavKey = "DASHBOARD" | "AKUN" | "KELAS" | "MAPEL" | "ASESMEN" | "TUGAS" | "MATERI" | "PERFORMA";
 
 function NavIcon({ nav }: { nav: NavKey }) {
   const paths: Record<NavKey, React.ReactNode> = {
     DASHBOARD: <path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z" />,
     AKUN: <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6" />,
     KELAS: <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />,
+    MAPEL: <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12ZM8 7h8M8 11h8M8 15h5" />,
     ASESMEN: <path d="M12 2l3 6 6.5.9-4.7 4.6L18 20l-6-3.4L6 20l1.2-6.5L2.5 8.9 9 8l3-6Z" />,
     TUGAS: <path d="M9 3h6l1 3H8l1-3ZM6 6h12v15H6zM9 11h6M9 15h6" />,
     MATERI: <path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H18a2 2 0 0 1 2 2v11.5A2.5 2.5 0 0 1 17.5 19H7.5A2.5 2.5 0 0 1 5 16.5v-11ZM8 7h8M8 11h8M8 15h5" />,
@@ -47,6 +48,7 @@ function SidebarNavItems({
     DASHBOARD: "DASHBOARD",
     AKUN: "AKUN",
     KELAS: "KELAS",
+    MAPEL: "MAPEL",
     PERFORMA: "PERFORMA",
   };
 
@@ -110,6 +112,7 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
     { key: "DASHBOARD", label: "Dashboard", href: "/super-admin" },
     { key: "AKUN", label: "Daftar Akun", href: "/super-admin?tab=AKUN" },
     { key: "KELAS", label: "Buat Kelas", href: "/super-admin?tab=KELAS" },
+    { key: "MAPEL", label: "Mata Pelajaran", href: "/super-admin?tab=MAPEL" },
     { key: "ASESMEN", label: "Asesmen", href: "/super-admin/asesmen" },
     { key: "TUGAS", label: "Tugas", href: "/super-admin/tugas" },
     { key: "MATERI", label: "Materi", href: "/super-admin/materi" },
